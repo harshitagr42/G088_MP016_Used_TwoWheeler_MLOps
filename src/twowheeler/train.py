@@ -10,6 +10,7 @@ Usage:
 """
 import inspect
 import json
+import hashlib
 from pathlib import Path
 import yaml
 import joblib
@@ -21,6 +22,7 @@ from sklearn.model_selection import KFold, GridSearchCV
 from sklearn.pipeline import Pipeline
 import mlflow
 import mlflow.sklearn
+from mlflow.tracking import MlflowClient
 
 from .preprocessing import build_preprocessor
 
@@ -84,6 +86,9 @@ def train(params_path: str = "params.yaml"):
     mlflow.set_tracking_uri(tracking_uri)
     mlflow.set_experiment(experiment_name)
 
+    train_csv_path = Path(params["data"]["raw_train"])
+    data_sha256 = hashlib.sha256(train_csv_path.read_bytes()).hexdigest()
+
     cv_folds = train_cfg.get("cv_folds", 5)
     random_state = train_cfg.get("random_state", 42)
     scoring = train_cfg.get("scoring", "neg_mean_absolute_error")
@@ -130,6 +135,7 @@ def train(params_path: str = "params.yaml"):
                 fitted_candidate_pipeline.fit(X, y)
 
             with mlflow.start_run(run_name=f"{model_name}_candidate_{i}") as candidate_run:
+                mlflow.log_param("data_sha256", data_sha256)
                 mlflow.log_param("model_name", model_name)
                 for p_k, p_v in candidate_params.items():
                     mlflow.log_param(p_k, p_v)
@@ -165,6 +171,7 @@ def train(params_path: str = "params.yaml"):
     final_pipeline.fit(X, y)
 
     with mlflow.start_run(run_name="final_model") as final_run:
+        mlflow.log_param("data_sha256", data_sha256)
         final_run_id = final_run.info.run_id
         mlflow.log_param("model_name", best_model_name)
         mlflow.log_param("final_model", True)

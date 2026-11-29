@@ -45,18 +45,18 @@ tracking:
 
 monitoring:
   psi:                     # cleaned train.csv vs later.csv, 10 bins
-    age_years: null
-    km_driven: null
-    engine_cc: null
-    owners: null
-    service_records: null
-    accidents: null
-  most_drifted_feature: null
+    age_years: 5.398952207384143
+    km_driven: 0.082084
+    engine_cc: 0.037058
+    owners: 0.004044
+    service_records: 0.027474
+    accidents: 0.002812
+  most_drifted_feature: age_years
   mae_by_group:            # v1 on later.csv, per value of city_zone
-    'North': null
-    'South': null
-    'Central': null
-  worst_served_group: null
+    'North': 20.260347469073896
+    'South': 10.549045283057291
+    'Central': 8.611627382730653
+  worst_served_group: North
   mae_v1_on_check: 14.4399    # v1 on the last 30% of later.csv (by date)
   mae_v2_on_check: 12.2663    # v2 on the same rows
   decision: "promote"           # promote or keep
